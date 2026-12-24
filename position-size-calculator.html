@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- What you type stays on this page: the next line blocks every connection. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Position size calculator</title>
+<style>
+:root { color-scheme: light dark; --page: #fff; --box: #f4f5f7; --line: #cfd4da; --text: #1a1c1e; --soft: #59606a; --accent: #0a5cc2; --bad: #b3261e; }
+@media (prefers-color-scheme: dark) {
+  :root { --page: #121416; --box: #1d2024; --line: #41474e; --text: #e8eaed; --soft: #a5abb3; --accent: #7db4ff; --bad: #ff8a80; }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--text); font: 16px/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+main { max-width: 920px; margin: 0 auto; padding: 24px 16px 40px; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 20px; }
+h1 { margin: 0; font-size: 26px; line-height: 1.25; }
+p, dl, dd { margin: 0; }
+label, dt, .soft { color: var(--soft); font-size: 14px; }
+label { display: block; margin-bottom: 4px; }
+input, select, button { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); color: inherit; font: inherit; }
+input:disabled { opacity: .5; }
+input[aria-invalid=true] { border-color: var(--bad); }
+button { width: auto; cursor: pointer; }
+button[aria-pressed=true] { border-color: var(--accent); color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+a { color: var(--accent); }
+.columns { display: grid; gap: 20px; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; align-items: end; align-content: start; }
+.wide { grid-column: 1 / -1; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.chips button { min-height: 36px; padding: 4px 10px; font-size: 14px; }
+.pair { display: grid; grid-template-columns: 1fr 88px; gap: 8px; }
+.result { align-self: start; padding: 18px; border-radius: 12px; background: var(--box); }
+.big { font-size: 34px; font-weight: 650; line-height: 1.2; overflow-wrap: anywhere; }
+dl { margin: 14px 0; border-top: 1px solid var(--line); }
+dl div { padding: 9px 0; border-bottom: 1px solid var(--line); }
+dd { overflow-wrap: anywhere; }
+.bad { color: var(--bad); }
+footer { display: grid; gap: 6px; margin-top: 24px; }
+@media (min-width: 760px) { .columns { grid-template-columns: 1.15fr 1fr; gap: 28px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1 data-t="title">Position size calculator</h1><p class="soft" data-t="intro"></p></div>
+    <button id="language" type="button"></button>
+  </header>
+  <div class="columns">
+    <div class="fields">
+      <div class="wide">
+        <label for="symbol" data-t="symbol"></label>
+        <input id="symbol" list="symbols" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <datalist id="symbols"></datalist>
+        <div id="examples" class="chips"></div>
+      </div>
+      <div class="wide" id="quote-field"><label for="quote" data-t="quote"></label><select id="quote"></select></div>
+      <div><label for="balance" data-t="balance"></label><input id="balance" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="account" data-t="account"></label><select id="account"></select></div>
+      <div>
+        <label for="risk" data-t="risk"></label>
+        <div class="pair">
+          <input id="risk" inputmode="decimal" autocomplete="off">
+          <select id="kind"><option value="percent">%</option><option value="amount"></option></select>
+        </div>
+      </div>
+      <div><label for="step" data-t="step"></label><input id="step" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="entry" data-t="entry"></label><input id="entry" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="stop" data-t="stop"></label><input id="stop" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="target" data-t="target"></label><input id="target" inputmode="decimal" autocomplete="off"></div>
+      <div><label for="contract" id="contract-label"></label><input id="contract" inputmode="decimal" autocomplete="off"></div>
+      <div class="wide" id="convert-field"><label for="convert" id="convert-label"></label><input id="convert" inputmode="decimal" autocomplete="off"></div>
+      <p class="wide soft" id="seen"></p>
+    </div>
+    <div class="result" role="status">
+      <p id="message"></p>
+      <div id="answer">
+        <p class="soft" id="side"></p>
+        <p class="big" id="lots"></p>
+        <p id="units"></p>
+        <p id="much" class="bad"></p>
+        <dl id="rows"></dl>
+        <p class="soft" id="working"></p>
+      </div>
+    </div>
+  </div>
+  <footer class="soft">
+    <p data-t="check"></p>
+    <p data-t="costs"></p>
+    <p><a href="https://github.com/FibAlgo/position-size-calculator" data-t="source"></a> · <a id="online" data-t="online"></a></p>
+  </footer>
+</main>
+
+<!-- A copy of contracts.json, because a page opened with a double click cannot read other files. After a change: python3 update_page.py -->
+<script type="application/json" id="contracts">
+{
+  "about": "What 1 lot is. Companies differ, so compare with your own platform. 'seen' lists what 1 lot is on the pages of the companies we looked at.",
+  "read": "2026-12",
+  "forex": {
+    "lot": 100000,
+    "currencies": [
+      "EUR", "GBP", "AUD", "NZD", "USD", "CAD", "CHF", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "RON", "TRY", "ILS", "RUB", "ZAR", "MXN", "BRL", "CLP",
+      "COP", "PEN", "ARS", "CNH", "CNY", "HKD", "SGD", "TWD", "KRW", "INR", "IDR", "MYR", "THB", "PHP", "VND", "AED", "SAR", "EGP", "MAD", "JPY"
+    ]
+  },
+  "symbols": {
+    "XAUUSD": {
+      "name": "Gold", "name_zh": "黄金", "lot": 100, "unit": "oz", "unit_zh": "盎司", "quote": "USD",
+      "seen": { "100": ["TMGM", "BlackBull"] }
+    },
+    "XAGUSD": {
+      "name": "Silver", "name_zh": "白银", "lot": 5000, "unit": "oz", "unit_zh": "盎司", "quote": "USD",
+      "seen": { "1000": ["TMGM"], "5000": ["FTMO", "Capital.com MT5", "RoboMarkets", "IG MT5", "BlackBull"] }
+    },
+    "USOIL": {
+      "name": "WTI crude oil", "name_zh": "WTI原油", "lot": 1000, "unit": "barrels", "unit_zh": "桶", "quote": "USD",
+      "seen": { "100": ["FTMO", "TMGM", "BlackBull"], "1000": ["Capital.com MT5", "RoboMarkets", "IG MT5"] }
+    },
+    "BTCUSD": {
+      "name": "Bitcoin", "name_zh": "比特币", "lot": 1, "unit": "BTC", "unit_zh": "BTC", "quote": "USD",
+      "seen": { "1": ["FTMO", "Pepperstone", "Capital.com MT5", "TMGM", "IG MT5", "BlackBull"] }
+    },
+    "NAS100": {
+      "name": "Nasdaq 100", "name_zh": "纳斯达克100", "lot": 1, "unit": "USD per point", "unit_zh": "美元/点", "quote": "USD",
+      "seen": { "1": ["FTMO", "Pepperstone", "Capital.com MT5", "RoboMarkets", "BlackBull"], "10": ["TMGM"], "100": ["IG MT5"] }
+    },
+    "US30": {
+      "name": "Dow Jones", "name_zh": "道琼斯", "lot": 1, "unit": "USD per point", "unit_zh": "美元/点", "quote": "USD",
+      "seen": { "1": ["FTMO", "Pepperstone", "Capital.com MT5", "RoboMarkets", "BlackBull"], "10": ["TMGM", "IG MT5"] }
+    }
+  }
+}
+</script>
+
+<script id="math">
+/**
+ * The calculation, with the same rules as position_size.py. The tests ask both the same questions.
+ * Whole numbers only (BigInt), counted in steps of 0.000000000001: 1.07 - 1.069 is 0.001 here, not 0.001000000000000112.
+ */
+function calculator(table) {
+  const ONE = 10n ** 12n;
+  const { currencies } = table.forex;
+  const THOUSANDS = ['ARS', 'CLP', 'COP', 'IDR', 'KRW', 'VND']; // prices in these run into the thousands
+  const problem = (code, data = {}) => Object.assign(new Error(code), { code, ...data });
+  const filled = (value) => value !== undefined && value !== null && String(value).trim() !== '';
+
+  // ---- Reading what was typed ----
+  /** Arabic phones have digits of their own */
+  const digits = (raw) => raw.trim().replace(/[\u0660-\u0669\u06f0-\u06f9]/g, (c) => String(c.charCodeAt(0) & 15)).replace('\u066b', '.');
+  /** 10 000, 1,000,000 and 1,00,000 without their separators. "10 00" stays as it is and is refused. */
+  const plain = (raw) => {
+    const s = digits(raw);
+    if (/^\d{1,3}(?:,\d{2,3})+,\d{3}(?:\.\d*)?$/.test(s)) return s.replace(/,/g, '');
+    return /^\d{1,3}(?:[ \u066c\u00a0\u202f]\d{3})+(?:[.,]\d*)?$/.test(s) ? s.replace(/[ \u066c\u00a0\u202f]/g, '') : s;
+  };
+  /** "clear" for the price of a forex pair: 149.250 yen has one meaning. A balance of 2.650 can be 2650 or 2.65. */
+  function read(field, raw, clear = false) {
+    if (!clear && /^0*[1-9]\d*[.,]\d{3}$/.test(digits(String(raw)))) throw problem('unclear', { field });
+    const s = plain(String(raw)).replace(',', '.');
+    const [whole, part = ''] = s.split('.');
+    const n = /^(?:\d{1,15}(?:\.\d{0,12})?|\.\d{1,12})$/.test(s) ? BigInt((whole || '0') + part.padEnd(12, '0')) : 0n;
+    if (!n) throw problem('number', { field });
+    return n;
+  }
+
+  // ---- Writing numbers ----
+  /** num / den with so many decimals, half rounded up */
+  function write(num, den, places) {
+    const s = ((num * 10n ** BigInt(places) * 2n + den) / (den * 2n)).toString().padStart(places + 1, '0');
+    return `${s.slice(0, -places)}.${s.slice(-places)}`;
+  }
+  const short = (text) => text.replace(/\.?0+$/, '');
+
+  /** Units in 1 lot, their name, the currency of the price and, for a forex pair, its first currency */
+  function market(symbol, quote) {
+    const name = String(symbol).trim().toUpperCase().split(':').pop().trim(); // FX:GBPUSD is GBPUSD
+    const key = name.replace(/[\s/._-]+(?=[A-Z0-9])/g, ''); // XAU/USD is XAUUSD, but XAUUSD- is a broker's own symbol
+    const known = table.symbols[key];
+    if (known) return { base: '', seen: {}, ...known, key, lot: String(known.lot) };
+    const pair = /^([A-Z]{3})[\s/._-]*([A-Z]{3})$/.exec(name);
+    if (pair && pair[1] !== pair[2] && currencies.includes(pair[1]) && currencies.includes(pair[2])) {
+      return { key, base: pair[1], quote: pair[2], lot: String(table.forex.lot), unit: pair[1], unit_zh: pair[1], seen: {} };
+    }
+    const dollars = /USD[TC]?$/.test(key);
+    return { key, base: '', quote: quote || (dollars ? 'USD' : ''), lot: '', unit: 'units', unit_zh: '单位', seen: {}, unknown: true, dollars };
+  }
+
+  /** The pair whose price is needed because the loss is in a third currency: GBPUSD for EURGBP and an account in USD */
+  const conversion = (m, account) => (!m.quote || m.quote === account || m.base === account ? ''
+    : [account, m.quote].sort((a, b) => currencies.indexOf(a) - currencies.indexOf(b)).join(''));
+
+  /** The largest size whose loss at the stop stays within the risk. Everything goes in and comes out as text. */
+  function positionSize({ symbol, balance, risk, risk_amount, entry, stop, target, account = 'USD', convert = {}, contract, quote, step }) {
+    const m = market(symbol, quote);
+    if (!filled(contract) && !m.lot) throw problem('contract', { field: 'contract' });
+    if (!m.quote) throw problem('quote', { field: 'quote' });
+    const clear = m.base !== '' && !THOUSANDS.includes(m.quote);
+    const from = read('entry', entry, clear), to = read('stop', stop, clear);
+    if (from === to) throw problem('same', { field: 'stop' });
+    const long = to < from;
+
+    // The most you allow to lose, as a fraction [top, bottom]
+    let budget, share = null;
+    if (filled(risk_amount)) budget = [read('risk', risk_amount), ONE];
+    else {
+      share = read('risk', risk);
+      if (share > 100n * ONE) throw problem('percent', { field: 'risk' });
+      budget = [read('balance', balance) * share, 100n * ONE * ONE];
+    }
+
+    // How much of the market's currency one unit of the account's currency is worth
+    const pair = conversion(m, account);
+    let given = null;
+    if (pair) {
+      const names = Object.keys(convert).filter((name) => filled(convert[name]));
+      const name = names.find((n) => n === account + m.quote) ?? names.find((n) => n === m.quote + account);
+      if (!name) throw problem('convert', { field: 'convert', pair });
+      const price = read('convert', convert[name], !THOUSANDS.some((c) => name.includes(c)));
+      given = name === account + m.quote ? [price, ONE] : [ONE, price];
+    }
+    // For USD/JPY and an account in USD the price itself is the rate
+    const rate = (price) => given ?? (m.quote === account ? [ONE, ONE] : [price, ONE]);
+
+    const lot = read('contract', filled(contract) ? contract : m.lot);
+    const perLot = (distance, price) => { const [top, bottom] = rate(price); return [distance * lot * bottom, ONE * ONE * top]; };
+    const distance = long ? from - to : to - from;
+    const lotLoss = perLot(distance, to);
+
+    // Lots = risk / what 1 lot loses, rounded down
+    const num = budget[0] * lotLoss[1], den = budget[1] * lotLoss[0];
+    let each;
+    if (filled(step)) each = read('step', step);
+    else if (lot === ONE) each = num < 10n * den ? ONE / 10000n : ONE / 100n;
+    else each = num < den ? ONE / 1000n : ONE / 100n;
+    const lots = (num * ONE) / (den * each) * each;
+    const money = ([top, bottom], places = 2) => write(lots * top, ONE * bottom, places);
+
+    let profit = null, reward = null;
+    if (filled(target)) {
+      const goal = read('target', target, clear);
+      if (goal === from || goal > from !== long) throw problem('target', { field: 'target', long });
+      const way = long ? goal - from : from - goal;
+      profit = money(perLot(way, goal));
+      reward = short(write(way, distance, 2));
+    }
+
+    const text = (n) => short(write(n, ONE, 12));
+    const [top, bottom] = rate(to);
+    return {
+      side: long ? 'long' : 'short', lots: text(lots), units: short(write(lots * lot, ONE * ONE, 12)), loss: money(lotLoss),
+      lossQuote: write(lots * distance * lot, ONE ** 3n, 2), quote: m.quote, share: share && Number(text(share)),
+      risk: write(budget[0], budget[1], 2), profit, reward, contract: text(lot), step: text(each),
+      stepLoss: write(each * lotLoss[0], ONE * lotLoss[1], 2),
+      working: `${write(budget[0], budget[1], 2)}${top === ONE ? '' : ` × ${text(top)}`} ÷ (${text(distance)} × ${text(lot)}${bottom === ONE ? '' : ` × ${text(bottom)}`})`
+        + ` = ${short(write((num * 100000n) / den, 100000n, 5))}`,
+    };
+  }
+
+  return { market, conversion, positionSize, currencies };
+}
+</script>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const table = JSON.parse($('contracts').textContent);
+const { market, conversion, positionSize, currencies } = calculator(table);
+const FIELDS = ['symbol', 'quote', 'balance', 'account', 'risk', 'kind', 'step', 'entry', 'stop', 'target', 'contract', 'convert'];
+const START = { quote: '', balance: '10000', account: 'USD', risk: '1', kind: 'percent', step: '0.01', convert: '' };
+const EXAMPLES = { // entry, stop, target: round prices, only an example
+  XAUUSD: ['3600.00', '3588.00', '3630.00'], EURUSD: ['1.0700', '1.0670', '1.0775'], USDJPY: ['150.00', '149.60', '150.80'],
+  BTCUSD: ['47000', '45300', '51250'], NAS100: ['27500', '27440', '27650'],
+};
+const MEMORY = 'position-size-calculator';
+
+const WORDS = {
+  en: {
+    title: 'Position size calculator', intro: 'How many lots fit your risk?', other: '中文',
+    symbol: 'Symbol', quote: 'Currency of its price', balance: 'Account balance', account: 'Account currency', risk: 'Risk per trade', kind: 'Percent or amount',
+    step: 'Smallest lot step', entry: 'Entry price', stop: 'Stop price', target: 'Target price (optional)',
+    contract: (unit) => `1 lot (${unit})`, convert: (pair) => `Price of ${pair}`,
+    long: 'Long (buy)', short: 'Short (sell)', lots: (n) => `${n} lot${n === '1' ? '' : 's'}`,
+    loss: 'Loss at the stop', allowed: (loss, risk, other) => `${loss}${other} of the ${risk} you allow`, inQuote: (loss) => ` (${loss})`,
+    much: (share) => `This risks ${share}% of the balance in one trade.`, own: (lot) => `You changed 1 lot. The list says ${lot}.`,
+    steps: (step) => `In steps of ${step}`, stepLots: (lots, loss, profit) => `${lots}, loss ${loss}${profit && `, profit ${profit}`}`, none: (lots, loss) => `No size fits. ${lots} would lose ${loss}.`,
+    profit: 'Profit at the target', reward: (profit, r) => `${profit}, reward : risk ${r}`,
+    rounded: 'rounded down', under: (text) => `under ${text}`,
+    seen: (list, day) => `1 lot is not the same everywhere: ${list}. From the companies’ own pages, ${day}.`, at: (size, names) => `${size} at ${names.join(', ')}`,
+    check: 'Compare 1 lot with your platform. MetaTrader 5: right-click the symbol in Market Watch, Specification, Contract size.',
+    costs: 'Spread, fees and slippage are not included. This is a calculation, not investment advice.',
+    source: 'Source code', online: 'Online version (accounts in USD)',
+    fill: 'Fill in the empty boxes to see the size.',
+    problems: {
+      number: ({ name }) => `${name}: write a number above 0, such as 10000 or 3588.50.`,
+      unclear: ({ name }) => `${name}: this can be read in two ways. Write 2650 or 2650.00, and 149.2500 for the decimal 149.250.`,
+      same: () => 'Entry and stop are the same price.',
+      percent: () => 'The risk cannot be above 100%.',
+      contract: () => 'This symbol is not in the list. Enter what 1 lot is at your broker. For shares it is 1.',
+      quote: () => 'Choose the currency of its price.',
+      target: ({ long }) => `The stop is ${long ? 'below' : 'above'} the entry, so the target has to be ${long ? 'above' : 'below'} it.`,
+    },
+  },
+  zh: {
+    title: '仓位计算器', intro: '按单笔风险和止损价，算出该下多少手。', other: 'English',
+    symbol: '品种', quote: '报价货币', balance: '账户余额', account: '账户货币', risk: '单笔风险', kind: '比例或金额',
+    step: '手数步长', entry: '入场价', stop: '止损价', target: '止盈价（可不填）',
+    contract: (unit) => `1手（${unit}）`, convert: (pair) => `${pair}的价格`,
+    long: '做多（买入）', short: '做空（卖出）', lots: (n) => `${n}手`,
+    loss: '触发止损时的亏损', allowed: (loss, risk, other) => `${loss}${other}，上限${risk}`, inQuote: (loss) => `（${loss}）`,
+    much: (share) => `这一笔交易承担了账户余额${share}%的风险。`, own: (lot) => `您修改过1手的大小，列表中为${lot}。`,
+    steps: (step) => `按${step}手步长下单`, stepLots: (lots, loss, profit) => `${lots}，亏损${loss}${profit && `，盈利${profit}`}`, none: (lots, loss) => `没有合适的手数：即使只下${lots}，触发止损时也会亏损${loss}，超过您设定的风险。`,
+    profit: '到达止盈价时的盈利', reward: (profit, r) => `${profit}，风险回报比1 : ${r}`,
+    rounded: '只舍不入', under: (text) => `不到${text}`,
+    seen: (list, day) => `各家的1手并不相同（单位见“1手”一栏）：${list}。数据来自各公司官网，${day}查阅。`, at: (size, names) => `${names.join('、')}为${size}`,
+    check: '请在您的交易平台核对1手的大小。MetaTrader 5：在“市场报价”（Ctrl+M）里右键点击品种，选“规格”，查看“合约大小”。',
+    costs: '未计入点差、手续费和滑点。仅供计算，不构成投资建议。',
+    source: '源代码', online: '在线版（仅限美元账户）',
+    fill: '填好空着的框，就能看到结果。',
+    problems: {
+      number: ({ name }) => `${name}：请输入大于0的数字，例如10000或3588.50。`,
+      unclear: ({ name }) => `${name}：小数点后正好三位时请补一个0，例如3588.500写成3588.5000；千位不要加逗号，例如2,650写成2650。`,
+      same: () => '入场价和止损价相同。',
+      percent: () => '单笔风险不能超过100%。',
+      contract: () => '列表里没有这个品种。请填写1手是多少单位：1手等于1股的股票差价合约填1；A股1手是100股，填100。',
+      quote: () => '请选择报价货币。',
+      target: ({ long }) => `止损价${long ? '低' : '高'}于入场价，所以止盈价应${long ? '高' : '低'}于入场价。`,
+    },
+  },
+};
+
+let language = 'en', lastSymbol = '', lastPair = '';
+let own = {}; // what 1 lot is at the reader's broker, by symbol
+
+function words() {
+  const t = WORDS[language];
+  document.documentElement.lang = language === 'zh' ? 'zh-CN' : 'en';
+  document.title = t.title;
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t[el.dataset.t];
+  $('language').textContent = t.other;
+  $('kind').setAttribute('aria-label', t.kind);
+  $('online').href = `https://fibalgo.com${language === 'zh' ? '/zh' : ''}/tools/position-size-calculator`
+    + `?utm_source=github&utm_medium=referral&utm_campaign=position-size-calculator&utm_content=${language === 'zh' ? 'page-zh' : 'page'}`;
+  for (const option of $('symbols').children) option.label = table.symbols[option.value]?.[language === 'zh' ? 'name_zh' : 'name'] ?? '';
+}
+
+function show() {
+  const t = WORDS[language], v = Object.fromEntries(FIELDS.map((id) => [id, $(id).value.trim()]));
+  let m = market(v.symbol, v.quote);
+  if (m.key !== lastSymbol) { // another symbol has other prices and another contract
+    for (const id of ['entry', 'stop', 'target', 'quote']) $(id).value = v[id] = '';
+    m = market(v.symbol);
+    $('contract').value = v.contract = own[m.key] ?? m.lot;
+    lastSymbol = m.key;
+  }
+  const pair = conversion(m, v.account);
+  if (pair !== lastPair) {
+    if (lastPair) $('convert').value = v.convert = '';
+    lastPair = pair;
+  }
+  $('quote-field').hidden = !m.unknown || m.dollars || !m.key;
+  $('convert-field').hidden = !pair;
+  $('convert-label').textContent = t.convert(pair);
+  $('contract-label').textContent = t.contract(language === 'zh' ? m.unit_zh : m.unit);
+  $('balance').disabled = v.kind === 'amount';
+  $('kind').options[1].textContent = v.account;
+  for (const button of $('examples').children) button.setAttribute('aria-pressed', button.textContent === m.key);
+  const notes = [], sizes = Object.entries(m.seen);
+  if (m.lot && v.contract && v.contract !== m.lot) notes.push(t.own(m.lot));
+  if (sizes.length > 1) {
+    const month = new Date(`${table.read}-15T12:00`).toLocaleDateString(language === 'zh' ? 'zh-CN' : 'en-US', { month: 'long', year: 'numeric' });
+    notes.push(t.seen(sizes.map(([size, names]) => t.at(size, names)).join(language === 'zh' ? '；' : '; '), month));
+  }
+  $('seen').hidden = !notes.length;
+  $('seen').textContent = notes.join(' ');
+
+  const needed = ['symbol', ...(v.kind === 'percent' ? ['balance'] : []), 'risk', 'entry', 'stop', ...(pair ? ['convert'] : []), ...(m.unknown ? [] : ['contract'])];
+  const input = { ...v, convert: { [pair]: v.convert }, step: '' };
+  if (v.kind === 'amount') input.risk_amount = v.risk;
+  let exact = null, broker = null, message = '', wrong = '';
+  try {
+    if (needed.some((id) => !v[id])) message = t.fill;
+    else {
+      exact = positionSize(input);
+      broker = positionSize({ ...input, step: v.step || '0.01' });
+    }
+  } catch (e) {
+    if (!e.code) throw e;
+    exact = null;
+    wrong = e.field;
+    const label = document.querySelector(`label[for=${e.field}]`);
+    message = t.problems[e.code]({ ...e, name: label.textContent });
+  }
+  for (const id of FIELDS) $(id).toggleAttribute('aria-invalid', false);
+  if (wrong) $(wrong).setAttribute('aria-invalid', 'true');
+  $('message').textContent = message;
+  $('message').hidden = !message;
+  $('answer').hidden = !exact;
+  if (exact) {
+    const format = new Intl.NumberFormat(language === 'zh' ? 'zh-CN' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const money = (text, currency = v.account) => (text === '0.00' && exact.lots !== '0' ? t.under(`0.01 ${currency}`) : `${format.format(Number(text))} ${currency}`);
+    $('side').textContent = `${m.key} · ${t[exact.side]}`;
+    $('lots').textContent = t.lots(exact.lots);
+    $('units').textContent = `${exact.units} ${language === 'zh' ? m.unit_zh : m.unit}`;
+    $('much').hidden = !(exact.share > 10);
+    $('much').textContent = t.much(exact.share);
+    const rows = [[t.loss, t.allowed(money(exact.loss), money(exact.risk), exact.quote === v.account ? '' : t.inQuote(money(exact.lossQuote, exact.quote)))]];
+    if (exact.profit && broker.lots !== '0') rows.push([t.profit, t.reward(money(exact.profit), exact.reward)]);
+    rows.push([t.steps(broker.step), broker.lots === '0' ? t.none(t.lots(broker.step), money(broker.stepLoss))
+      : t.stepLots(t.lots(broker.lots), money(broker.loss), broker.profit ? money(broker.profit) : '')]);
+    $('rows').replaceChildren(...rows.map(([name, value]) => {
+      const row = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+      dt.textContent = name;
+      dd.textContent = value;
+      row.append(dt, dd);
+      return row;
+    }));
+    $('working').textContent = `${exact.working}${language === 'zh' ? '，' : ', '}${t.rounded}`;
+  }
+  try { localStorage.setItem(MEMORY, JSON.stringify({ ...v, own, language })); } catch { /* the browser keeps nothing: the page still works */ }
+}
+
+function example(symbol) {
+  [$('entry').value, $('stop').value, $('target').value] = EXAMPLES[symbol];
+  $('symbol').value = symbol;
+  $('contract').value = own[symbol] ?? market(symbol).lot;
+  lastSymbol = symbol;
+}
+
+for (const symbol of Object.keys(EXAMPLES)) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = symbol;
+  button.addEventListener('click', () => { example(symbol); show(); });
+  $('examples').append(button);
+}
+for (const symbol of [...Object.keys(table.symbols), 'EURUSD', 'GBPUSD', 'USDJPY', 'AUDUSD', 'USDCAD', 'USDCHF', 'NZDUSD', 'EURJPY', 'GBPJPY', 'EURGBP']) {
+  $('symbols').append(new Option('', symbol));
+}
+for (const code of [...currencies].sort()) $('account').append(new Option(code, code));
+$('quote').append(new Option('', ''), ...[...currencies].sort().map((code) => new Option(code, code)));
+
+let kept = {};
+try { kept = JSON.parse(localStorage.getItem(MEMORY)) ?? {}; } catch { /* first visit */ }
+language = WORDS[kept.language] ? kept.language : /^zh/i.test(navigator.language) ? 'zh' : 'en';
+own = kept.own ?? {};
+example('XAUUSD');
+for (const id of FIELDS) if (id !== 'contract' && (id in START || id in kept)) $(id).value = kept[id] ?? START[id];
+const first = market($('symbol').value, $('quote').value);
+lastSymbol = first.key;
+lastPair = conversion(first, $('account').value);
+$('contract').value = own[first.key] ?? first.lot;
+$('contract').addEventListener('input', () => { // remembered for this symbol until it is emptied or the list's own number is typed
+  const { key, lot } = market($('symbol').value), value = $('contract').value.trim();
+  if (key && value && value !== lot) own[key] = value;
+  else delete own[key];
+});
+$('kind').addEventListener('input', () => { $('risk').value = ''; }); // 100 dollars must not become 100 percent
+for (const id of FIELDS) $(id).addEventListener('input', show);
+$('language').addEventListener('click', () => { language = language === 'zh' ? 'en' : 'zh'; words(); show(); });
+words();
+show();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# A tag such as v1.0.0 puts the files on the releases page, where the README's download link points
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: python3 -m unittest discover tests
+      - run: node --test tests/test_page.mjs
+      - run: >
+          gh release create "$GITHUB_REF_NAME" position-size-calculator.html position_size.py contracts.json update_page.py
+          --notes "Download position-size-calculator.html and open it with a double click. For Python, put position_size.py and contracts.json in the same folder."
+        env:
+          GH_TOKEN: ${{ github.token }}

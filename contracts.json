@@ -1,0 +1,37 @@
+{
+  "about": "What 1 lot is. Companies differ, so compare with your own platform. 'seen' lists what 1 lot is on the pages of the companies we looked at.",
+  "read": "2026-12",
+  "forex": {
+    "lot": 100000,
+    "currencies": [
+      "EUR", "GBP", "AUD", "NZD", "USD", "CAD", "CHF", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF", "RON", "TRY", "ILS", "RUB", "ZAR", "MXN", "BRL", "CLP",
+      "COP", "PEN", "ARS", "CNH", "CNY", "HKD", "SGD", "TWD", "KRW", "INR", "IDR", "MYR", "THB", "PHP", "VND", "AED", "SAR", "EGP", "MAD", "JPY"
+    ]
+  },
+  "symbols": {
+    "XAUUSD": {
+      "name": "Gold", "name_zh": "黄金", "lot": 100, "unit": "oz", "unit_zh": "盎司", "quote": "USD",
+      "seen": { "100": ["TMGM", "BlackBull"] }
+    },
+    "XAGUSD": {
+      "name": "Silver", "name_zh": "白银", "lot": 5000, "unit": "oz", "unit_zh": "盎司", "quote": "USD",
+      "seen": { "1000": ["TMGM"], "5000": ["FTMO", "Capital.com MT5", "RoboMarkets", "IG MT5", "BlackBull"] }
+    },
+    "USOIL": {
+      "name": "WTI crude oil", "name_zh": "WTI原油", "lot": 1000, "unit": "barrels", "unit_zh": "桶", "quote": "USD",
+      "seen": { "100": ["FTMO", "TMGM", "BlackBull"], "1000": ["Capital.com MT5", "RoboMarkets", "IG MT5"] }
+    },
+    "BTCUSD": {
+      "name": "Bitcoin", "name_zh": "比特币", "lot": 1, "unit": "BTC", "unit_zh": "BTC", "quote": "USD",
+      "seen": { "1": ["FTMO", "Pepperstone", "Capital.com MT5", "TMGM", "IG MT5", "BlackBull"] }
+    },
+    "NAS100": {
+      "name": "Nasdaq 100", "name_zh": "纳斯达克100", "lot": 1, "unit": "USD per point", "unit_zh": "美元/点", "quote": "USD",
+      "seen": { "1": ["FTMO", "Pepperstone", "Capital.com MT5", "RoboMarkets", "BlackBull"], "10": ["TMGM"], "100": ["IG MT5"] }
+    },
+    "US30": {
+      "name": "Dow Jones", "name_zh": "道琼斯", "lot": 1, "unit": "USD per point", "unit_zh": "美元/点", "quote": "USD",
+      "seen": { "1": ["FTMO", "Pepperstone", "Capital.com MT5", "RoboMarkets", "BlackBull"], "10": ["TMGM", "IG MT5"] }
+    }
+  }
+}
