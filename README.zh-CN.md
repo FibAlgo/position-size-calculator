@@ -2,9 +2,11 @@
 
 [English](README.md) · **简体中文**
 
-这笔单该下多少手？填入账户余额、单笔风险、入场价和止损价，就能算出黄金（XAUUSD）、外汇（包括美元/日元）、比特币和指数的手数。网页版只有一个 HTML 文件，双击即可使用，无需安装；另有 Python 版，可以在自己的代码里调用。
+**同样是 1 手 NAS100，在 FTMO 每点 1 美元，在 [IG 的 MetaTrader 5](https://www.ig.com/ae/help-and-support/articles/759967-what-are-ig-s-indices-mt5-product-details) 上每点 100 美元（数字来自两家公司自己的页面，2026 年 12 月）。合约大小搞错，手数也会跟着错。**
 
-> 例如：账户 10,000 美元，单笔风险 1%，在 3600 买入黄金，止损 3588 → **0.083 手**，触发止损时亏损 99.60 美元。如果经纪商的手数步长是 0.01，就是 0.08 手，亏损 96.00 美元。
+我们把同一笔黄金交易（账户 10,000 美元，单笔风险 1%，50 点止损，1 手 = 100 盎司）输进 10 个按点数（pip）填止损的手数计算器：4 个算出 0.20 手，6 个算出 2.00 手。这个计算器直接填入场价和止损价，不用猜 1 个点是多少。网页版只有一个 HTML 文件，双击即可使用，无需安装；另有 Python 版，可以在自己的代码里调用。
+
+> 例如：账户 10,000 美元，单笔风险 1%，在 3600 买入黄金（1 手 = 100 盎司），止损 3588 → **0.08 手**（按 0.01 手数步长向下取整前 0.083），触发止损时亏损 96.00 美元。
 
 [**下载计算器**](https://github.com/FibAlgo/position-size-calculator/releases/latest/download/position-size-calculator.html)，双击即可打开；也可以使用[在线版](https://fibalgo.com/zh/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=position-size-calculator&utm_content=readme-zh)（仅限美元账户）。
 
@@ -55,7 +57,7 @@
 | XAGUSD（白银） | 5,000 盎司：FTMO、Capital.com、RoboMarkets、IG、BlackBull | 1,000 盎司：TMGM |
 | USOIL（WTI 原油） | 1,000 桶：Capital.com、RoboMarkets、IG | 100 桶：FTMO、TMGM、BlackBull |
 | BTCUSD（比特币） | 1 枚：FTMO、Pepperstone、Capital.com、TMGM、IG、BlackBull | 未发现 |
-| NAS100（纳斯达克100） | 每点 1 美元：FTMO、Pepperstone、Capital.com、RoboMarkets、BlackBull | 每点 10 美元：TMGM<br>每点 100 美元：[IG](https://www.ig.com/en-ch/help-and-support/cfds/fees-and-charges/what-are-igs-indices-mt5-product-details) |
+| NAS100（纳斯达克100） | 每点 1 美元：FTMO、Pepperstone、Capital.com、RoboMarkets、BlackBull | 每点 10 美元：TMGM<br>每点 100 美元：[IG](https://www.ig.com/ae/help-and-support/articles/759967-what-are-ig-s-indices-mt5-product-details) |
 | US30（道琼斯） | 每点 1 美元：FTMO、Pepperstone、Capital.com、RoboMarkets、BlackBull | 每点 10 美元：TMGM、IG |
 | 外汇货币对 | 100,000 单位基础货币（货币对中的前一个） | 未作比较 |
 

@@ -2,9 +2,11 @@
 
 **English** · [简体中文](README.zh-CN.md)
 
-How many lots fit your risk? Enter balance, risk, entry and stop, and get the lot size for gold (XAUUSD), forex, USD/JPY, bitcoin and indices. The calculator is one HTML file for your browser, with nothing to install. For your own code there is a Python version.
+**1 lot of NAS100 is $1 a point at FTMO and $100 a point on [IG’s MetaTrader 5](https://www.ig.com/ae/help-and-support/articles/759967-what-are-ig-s-indices-mt5-product-details) (from the companies’ own pages, December 2026). Get that wrong and your lot size is wrong too.**
 
-> **Example:** $10,000 account, 1% risk, gold bought at 3600, stop at 3588 → **0.083 lots**. The stop would cost $99.60. If your broker takes steps of 0.01, it is 0.08 lots and $96.00.
+We typed the same gold trade ($10,000 account, 1% risk, 50-pip stop, 1 lot = 100 oz) into 10 lot size calculators that ask for pips: 4 said 0.20 lots, 6 said 2.00. This one asks for entry and stop prices, so there is no pip size to get wrong. One HTML file for your browser, nothing to install, plus a Python version for your own code.
+
+> **Example:** $10,000 account, 1% risk, gold (1 lot = 100 oz) bought at 3600, stop at 3588 → **0.08 lots** (0.083 before rounding down to steps of 0.01). The stop would cost $96.00.
 
 [**Download the calculator**](https://github.com/FibAlgo/position-size-calculator/releases/latest/download/position-size-calculator.html) and open it with a double click, or use the [online version](https://fibalgo.com/tools/position-size-calculator?utm_source=github&utm_medium=referral&utm_campaign=position-size-calculator&utm_content=readme) for accounts in USD.
 
@@ -53,7 +55,7 @@ They can lose a step. $5 of risk on EURUSD with entry 1.07 and stop 1.069 is exa
 | XAGUSD | 5,000 oz: FTMO, Capital.com, RoboMarkets, IG, BlackBull | 1,000 oz: TMGM |
 | USOIL | 1,000 barrels: Capital.com, RoboMarkets, IG | 100 barrels: FTMO, TMGM, BlackBull |
 | BTCUSD | 1 BTC: FTMO, Pepperstone, Capital.com, TMGM, IG, BlackBull | none found |
-| NAS100 | $1 a point: FTMO, Pepperstone, Capital.com, RoboMarkets, BlackBull | $10 a point: TMGM<br>$100 a point: [IG](https://www.ig.com/en-ch/help-and-support/cfds/fees-and-charges/what-are-igs-indices-mt5-product-details) |
+| NAS100 | $1 a point: FTMO, Pepperstone, Capital.com, RoboMarkets, BlackBull | $10 a point: TMGM<br>$100 a point: [IG](https://www.ig.com/ae/help-and-support/articles/759967-what-are-ig-s-indices-mt5-product-details) |
 | US30 | $1 a point: FTMO, Pepperstone, Capital.com, RoboMarkets, BlackBull | $10 a point: TMGM, IG |
 | Forex pairs | 100,000 units of the first currency | we did not compare |
 
