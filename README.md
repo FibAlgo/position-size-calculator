@@ -117,6 +117,6 @@ This is a calculation, not investment advice. Found a wrong number? Please open 
 
 ---
 
-More open code from FibAlgo: [COT index of 40 futures markets](https://github.com/FibAlgo/cot-index) · [technical analysis against a coin flip](https://github.com/FibAlgo/technical-analysis-vs-coin-flip)
+More open code from FibAlgo: [prop firm challenge simulator](https://github.com/FibAlgo/prop-firm-simulator) · [COT index of 40 futures markets](https://github.com/FibAlgo/cot-index) · [technical analysis against a coin flip](https://github.com/FibAlgo/technical-analysis-vs-coin-flip)
 
-29 free TradingView indicators (order blocks, fair value gaps, liquidity, Wyckoff) open with a [free FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=position-size-calculator&utm_content=readme-signup).
+[35 free TradingView indicators](https://fibalgo.com/library?utm_source=github&utm_medium=referral&utm_campaign=position-size-calculator&utm_content=readme) (order blocks, fair value gaps, liquidity, Wyckoff) open with a [free FibAlgo account](https://fibalgo.com/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=position-size-calculator&utm_content=readme-signup).

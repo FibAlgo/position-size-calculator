@@ -121,6 +121,6 @@ node --test tests/test_page.mjs
 
 ---
 
-FibAlgo 的其他开源项目：[40 个期货市场的 COT 指数](https://github.com/FibAlgo/cot-index/blob/main/README.zh-CN.md) · [技术分析 vs 抛硬币](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/README.zh-CN.md)
+FibAlgo 的其他开源项目：[自营交易公司考核模拟器](https://github.com/FibAlgo/prop-firm-simulator/blob/main/README.zh-CN.md) · [40 个期货市场的 COT 指数](https://github.com/FibAlgo/cot-index/blob/main/README.zh-CN.md) · [技术分析 vs 抛硬币](https://github.com/FibAlgo/technical-analysis-vs-coin-flip/blob/main/README.zh-CN.md)
 
-另有 29 个免费的 TradingView 指标（订单块、公允价值缺口、流动性、威科夫等），[注册免费的 FibAlgo 账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=position-size-calculator&utm_content=readme-zh-signup)即可使用。
+注册[免费的 FibAlgo 账号](https://fibalgo.com/zh/signup?plan=basic&utm_source=github&utm_medium=referral&utm_campaign=position-size-calculator&utm_content=readme-zh-signup)，即可使用 [35 个免费的 TradingView 指标](https://fibalgo.com/zh/library?utm_source=github&utm_medium=referral&utm_campaign=position-size-calculator&utm_content=readme-zh)（订单块、公允价值缺口、流动性、威科夫等）。
